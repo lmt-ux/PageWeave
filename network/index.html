@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PageWeave · 网络</title><link rel="stylesheet" href="network.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="../icons/32.png" width="23" height="23" alt="">PageWeave <span>网络</span></div>
+  <span class="state" id="state">已停止</span>
+  <button id="start" class="primary">开始监听</button>
+  <button id="clear">清空</button>
+  <label title="开启后，刷新和跳转会保留之前的记录"><input id="keep" type="checkbox" checked>保留日志</label>
+  <div class="space"></div>
+  <button id="out" disabled>导出筛选</button><button id="save" disabled>加入本页档案</button>
+</header>
+<div class="bridge">
+  <label><input id="linkRecording" type="checkbox" checked>关联手动录制</label>
+  <label><input id="sampleResponses" type="checkbox">响应样本</label>
+  <span id="traceStatus" role="status"></span>
+  <span id="sampleHelp" hidden>在录制范围内保存关联接口的 JSON / 文本节选，可能含个人信息。仅在可信页面开启。</span>
+</div>
+<section class="bar">
+  <input type="search" id="search" placeholder="筛选路径、域名、类型或参数名" aria-label="筛选网络请求">
+  <select id="method" aria-label="请求方法"><option value="">全部方法</option></select>
+  <select id="status" aria-label="响应状态"><option value="">全部状态</option><option value="2">2xx 成功</option><option value="3">3xx 重定向</option><option value="4">4xx 客户端错误</option><option value="5">5xx 服务端错误</option><option value="error">失败与异常</option></select>
+  <button id="reset" class="link">重置筛选</button>
+</section>
+<nav id="categories" aria-label="资源分类"></nav>
+<div class="timeline"><canvas id="overview" aria-label="最近请求时间分布"></canvas><span id="period"></span></div>
+<main>
+  <section id="grid">
+    <table>
+      <thead><tr><th>名称 / 主机</th><th>方法</th><th>状态</th><th>类型</th><th>发起程序</th><th>大小</th><th>时间</th><th>瀑布流</th></tr></thead>
+      <tbody id="requests"></tbody>
+    </table>
+    <div id="empty">点击「开始监听」，在当前页面操作或刷新。请求完成后会显示在这里。</div>
+  </section>
+  <aside id="detail" hidden>
+    <div class="heading"><strong>请求详情</strong><button id="close" aria-label="关闭详情">×</button></div>
+    <code id="path"></code>
+    <div class="tools">
+      <button id="preview">预览原响应</button><button id="download" class="primary">下载原响应</button>
+      <button id="fetch" title="使用原 Accept 和浏览器的同源凭据重新请求，其他请求头由浏览器管理">同源 GET</button>
+    </div>
+    <p id="hint">原响应来自 DevTools 缓存。重新获取会再次发起 GET。预览和下载可能含个人信息。</p>
+    <pre id="body" hidden></pre>
+    <div id="facts"></div>
+  </aside>
+</main>
+<footer><b id="total">0 个请求</b><span id="volume">0 B</span><div class="space"></div><span id="dropped"></span>
+  <button id="back">上一页</button><span id="page">1 / 1</span><button id="next">下一页</button></footer>
+<div id="notice" role="status" hidden></div>
+<dialog id="confirmSave"><h2>加入本页档案</h2><p id="destination"></p>
+  <p>将替换该页之前关联的网络清单。独立网页会排除上一个网页的请求。仅保存请求元数据，省略请求头、参数值和正文。</p>
+  <form method="dialog"><button value="cancel">取消</button><button class="primary" value="yes">保存清单</button></form>
+</dialog>
+<dialog id="confirmGET"><h2>再次发起 GET</h2><p id="target"></p>
+  <p>浏览器将按当前登录状态发起同源 GET，沿用原请求的 Accept，其他请求头可能不同。仅对确认可重复读取的资源使用。</p>
+  <form method="dialog"><button value="cancel">取消</button><button class="primary" value="yes">重新获取</button></form>
+</dialog>
+<script type="module" src="network.js"></script>
+</body></html>

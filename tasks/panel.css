@@ -1,0 +1,33 @@
+.workbench-nav{grid-template-columns:1fr 1fr 1fr}
+.workbench-nav button{padding-inline:4px;min-width:0;gap:4px}
+#tasksView{padding-bottom:20px}
+#tasksView h1{margin:0;font-size:17px}
+.job-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.job-line h1{margin-right:auto!important}
+.job-line button,.job-line select{font-size:12px;min-height:31px;padding:4px 9px}
+#jobsNew,#makeTask{color:#08634e;background:#e3f4ed;border-color:#b4dece}
+.job-numbers{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff2e;padding-top:10px;margin-top:12px}
+.job-numbers div{color:#b7dace;font-size:12px}
+.job-numbers b{display:block;font-size:22px;line-height:1.25;color:white;font-variant-numeric:tabular-nums}
+#jobTitle{padding-top:5px}
+.job-card,#jobEmpty{background:white;border:1px solid var(--line);padding:14px;border-radius:14px;margin:10px 0;font-size:13px;overflow-wrap:anywhere}
+#jobBar{width:100%;accent-color:var(--accent);height:7px;display:block}
+#jobKeys{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#jobKeys span{font-size:12px;padding:2px 7px;color:var(--dim);background:#f2f5f4;border-radius:6px}
+#jobKeys .current{background:#daf3e8;color:#065c48;font-weight:600}
+#jobCheckpoint{font-size:12px;color:var(--dim)}
+#jobPhase{margin:10px 0;color:#396055;font-size:13px;white-space:pre-wrap}
+#jobError,#jobPhase.warning{background:#fcf0dc;border-radius:8px;font-size:13px;color:#875621;padding:8px}
+#jobLog{padding:0;margin:6px 0 0;list-style:none;max-height:190px;overflow:auto}
+#jobLog li,#jobPreview p{font-size:12px;border-top:1px solid #edf1ef;padding:7px 0;margin:0}
+#jobLog time{color:var(--dim);font-variant-numeric:tabular-nums;margin-right:9px}
+#jobDelete{color:#934433}
+#jobSettings{margin-top:10px;font-size:12px}
+#jobParams{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#jobPreview{max-height:240px;overflow:auto;margin-top:10px}
+.job-card .actions>*{flex:1}
+#newJobForm{display:grid;gap:8px;width:100%;grid-template-columns:minmax(0,1fr)}
+#newJobForm h2{margin:0}
+#jobKeywords{width:100%;margin-top:5px}
+#jobKeywordBox{min-width:0}
+@media(max-width:404px){.workbench-nav svg{display:none}.workbench-nav button{font-size:12px}.workbench-nav{grid-template-columns:1fr 1fr .94fr}}

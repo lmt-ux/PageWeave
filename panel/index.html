@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PageWeave · 网页工作台</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="../tasks/panel.css">
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="pw-icon-chat" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></symbol>
+    <symbol id="pw-icon-list" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+    <symbol id="pw-icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="pw-icon-folder" viewBox="0 0 24 24"><path d="M3 7V4h7l2 3h9v13H3zM3 10h18"/></symbol>
+    <symbol id="pw-icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="pw-icon-run" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z"/></symbol>
+    <symbol id="pw-icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="pw-icon-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="pw-icon-reload" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></symbol>
+    <symbol id="pw-icon-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="pw-icon-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="pw-icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="pw-icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="pw-icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></symbol>
+    <symbol id="pw-icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="pw-icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="pw-icon-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+    <symbol id="pw-icon-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="pw-icon-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  </defs></svg>
+  <header>
+    <img width="30" height="30" src="../icons/48.png" alt="">
+    <strong>PageWeave</strong>
+    <span id="status" class="pill">本地工作台</span>
+  </header>
+  <div role="alert" id="alert" hidden></div>
+  <main>
+    <nav class="workbench-nav" aria-label="工作台分区">
+      <button id="openProjects" type="button" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-folder"/></svg>
+        <span>AI 项目</span>
+        <b id="totalProjects" class="nav-count">0</b>
+      </button>
+      <button id="openCapture" type="button" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5M8 11h6M11 8v6"/></svg>
+        <span>网页分析器</span>
+        <i id="captureDot" class="rec-dot" title="正在录制操作" hidden></i>
+      </button>
+      <button id="openTasks" type="button" aria-current="false">任务中心</button>
+    </nav>
+
+    <section id="tasksView" hidden aria-label="任务中心">
+      <div class="job-line">
+        <h1>任务中心</h1>
+        <button id="jobsRefresh" type="button">刷新</button>
+        <button id="jobsNew" type="button">＋ 新建任务</button>
+      </div>
+      <div id="jobEmpty" hidden>
+        <h2>从项目创建任务</h2>
+        <p>打开目标网页，在「AI 项目」选择「小红书帖子评论」或「网页列表提取」，点击「配置与查看」，设置参数后选择「保存为任务」。</p>
+      </div>
+      <div id="jobDetail" hidden>
+        <select id="jobList" class="full" aria-label="选择本地任务"></select>
+        <section class="hero job-hero">
+          <div class="host"><span id="jobProject"></span><span id="jobState"></span></div>
+          <h1 id="jobTitle"></h1>
+          <div class="job-numbers">
+            <div><b id="jobCount"></b>累计结果</div>
+            <div><b id="jobAdded"></b>本轮新增</div>
+            <div><b id="jobDuplicates"></b>历史重复</div>
+          </div>
+        </section>
+        <section class="job-card">
+          <div class="job-line"><strong id="jobPosition"></strong><span id="jobCheckpoint"></span></div>
+          <progress id="jobBar" max="1" value="0"></progress>
+          <div id="jobKeys"></div>
+          <div id="jobPhase" role="status"></div>
+          <div class="actions">
+            <button id="jobRun" class="primary">开始任务</button>
+            <button id="jobRestart" hidden>从头更新</button>
+            <button id="jobPause" class="primary" hidden>暂停并保存</button>
+            <button id="jobEnd" class="danger" hidden>结束</button>
+          </div>
+          <details id="jobSettings"><summary>运行参数</summary><pre id="jobParams"></pre></details>
+          <div class="note" id="jobHint"></div>
+        </section>
+        <section class="job-card">
+          <div class="job-line"><strong>已保存结果</strong><select id="jobRange" aria-label="结果范围"><option value="all">全部历史</option><option value="new">本轮新增</option></select></div>
+          <div class="actions">
+            <button id="jobShow">预览</button><button id="jobCSV">导出 CSV</button><button id="jobJSON">导出 JSON</button>
+          </div>
+          <div id="jobPreview" hidden></div>
+        </section>
+        <section class="job-card"><strong>运行日志</strong><ol id="jobLog"></ol></section>
+        <button id="jobDelete" class="full">删除任务和本机结果</button>
+      </div>
+    </section>
+    <dialog id="newJobDialog">
+      <form id="newJobForm">
+        <h2>保存为任务</h2>
+        <p id="jobDraft" class="note"></p>
+        <label for="jobName">任务名称</label><input id="jobName" maxlength="64" class="full" required>
+        <div id="jobKeywordBox"><label for="jobKeywords">小红书站内搜索词（每行一个，可留空）</label>
+          <textarea id="jobKeywords" rows="4" maxlength="1700" placeholder="留空在当前页面运行。填写后将在专用标签页依次搜索，最多 20 个词。"></textarea>
+          <p class="note">与「运行插件」里的站内搜索词同一入口：填写即主动搜索。沿用项目的筛选条件，运行时长和帖子上限按每个关键词单独计算。</p>
+        </div>
+        <div id="jobError" role="alert" hidden></div>
+        <div class="actions"><button id="jobCancel" type="button">取消</button><button id="jobSave" type="submit" class="primary">保存到任务中心</button></div>
+      </form>
+    </dialog>
+    <section id="projectsView" aria-label="AI 自动化项目">
+      <div class="pw-target-bar">
+        <div class="pw-target-text">
+          <small>当前目标网页</small>
+          <strong id="targetTitle">正在读取当前网页…</strong>
+          <code id="targetUrl"></code>
+        </div>
+        <button id="refreshTarget" type="button" class="icon" title="刷新当前网页状态" aria-label="刷新当前网页状态">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-reload"/></svg>
+        </button>
+      </div>
+
+      <div id="projectListScreen">
+        <div class="pw-list-head">
+          <h2>自动化插件列表</h2>
+          <div class="pw-list-tools">
+            <button id="rescanPlugins" type="button" class="pw-mini-btn" title="自动发现 projects/plugins 目录下的新模块，无需改 catalog.js">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-reload"/></svg>扫描目录
+            </button>
+            <button id="openImportPlugin" type="button" class="pw-mini-btn pw-soft-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-plus"/></svg>导入插件
+            </button>
+          </div>
+        </div>
+        <div id="projectCards" class="pw-cards"></div>
+        <details id="removedProjectsBox" class="pw-removed-box" hidden>
+          <summary id="removedProjectsSummary"></summary>
+          <div id="removedProjectsList" class="pw-removed-list"></div>
+        </details>
+        <p class="note pw-local-tip">
+          需要新插件？切换到独立「网页分析器」导出页面资料交给 Gemini / Codex 等 AI 编写插件模块，放入 <code>projects/plugins/</code> 注册后即可在此独立运行。
+        </p>
+      </div>
+
+      <div id="projectRunScreen" hidden>
+        <div class="pw-crumb-bar">
+          <button id="backToProjects" type="button" class="pw-link-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-back"/></svg>返回项目列表
+          </button>
+          <div class="pw-crumb-tools">
+            <button id="viewCode" type="button" class="pw-link-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-code"/></svg>查看源码
+            </button>
+            <button id="exportProjectConfig" type="button" class="pw-link-btn" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-download"/></svg>导出配置
+            </button>
+            <button id="deleteCurrentProject" type="button" class="pw-link-btn pw-danger-link" title="从工作台移除此项目">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-trash"/></svg>删除
+            </button>
+          </div>
+        </div>
+
+        <section class="pw-project-head">
+          <div class="pw-title-row">
+            <h1 id="projectName"></h1>
+            <span id="projectBadge" class="pw-badge">AI 编写</span>
+            <span id="projectVersion" class="pw-version"></span>
+          </div>
+          <div id="projectSite" class="pw-site-label"></div>
+          <p id="projectDescription" class="note"></p>
+        </section>
+
+        <section class="pw-run-card" aria-label="自动化运行设置">
+          <div id="projectMatchState" class="pw-match-banner"></div>
+          <div id="noteImportBox" hidden>
+            <button type="button" id="noteImport"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-folder"/></svg>导入 AI 文件夹</button>
+            <span id="noteImportState">浏览已采帖子和评论</span>
+            <input type="file" id="noteFiles" webkitdirectory multiple hidden>
+          </div>
+          <div id="projectOptions" class="pw-options"></div>
+          <div class="actions pw-run-actions">
+            <button id="executeProject" type="button" class="primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-run"/></svg>运行插件
+            </button>
+            <button id="makeTask" type="button" hidden>保存为任务</button>
+            <button id="pauseProject" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-pause"/></svg><span id="pauseLabel">暂停</span>
+            </button>
+            <button id="stopProject" type="button" class="danger" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-stop"/></svg>结束
+            </button>
+          </div>
+          <div id="projectProgressBox" class="pw-progress" role="status" hidden>
+            <span class="pw-spinner" aria-hidden="true"></span>
+            <span id="projectProgressText">正在执行…</span>
+          </div>
+          <div id="liveTapPreview" class="pw-live-preview" hidden>
+            <div class="pw-live-head"><strong id="liveTapCount">实时捕获</strong><small>最新响应样本</small></div>
+            <ul id="liveTapList"></ul>
+          </div>
+          <p id="projectHint" class="note"></p>
+        </section>
+
+        <section class="pw-data-card" aria-label="提取结果">
+          <button id="noteBack" hidden type="button">‹ 返回帖子列表</button>
+          <div id="noteFeed" hidden></div>
+          <div class="pw-data-bar">
+            <div id="projectMetrics" class="pw-metrics"></div>
+            <div class="pw-exports">
+              <button id="saveAsProject" type="button" class="pw-soft-primary" hidden title="把当前接口分组与所选列保存为专属项目卡片">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-save"/></svg>存为项目
+              </button>
+              <button id="toggleColumns" type="button" disabled title="勾选展示和导出的列">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-columns"/></svg>列
+              </button>
+              <button id="copyTsv" type="button" disabled title="复制表格，可直接粘贴进 Excel 或飞书表格">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-copy"/></svg>复制
+              </button>
+              <button id="exportCsv" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-download"/></svg>CSV
+              </button>
+              <button id="exportJson" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-download"/></svg>JSON
+              </button>
+            </div>
+          </div>
+          <div id="columnPicker" class="pw-col-picker" hidden>
+            <div class="pw-col-head">
+              <span id="columnCountInfo"></span>
+              <div class="pw-col-actions">
+                <button id="selectAllCols" type="button">全选</button>
+                <button id="selectCoreCols" type="button">默认列</button>
+              </div>
+            </div>
+            <div id="columnCheckboxes" class="pw-col-grid"></div>
+          </div>
+          <div class="pw-filters">
+            <button id="projectLayout" type="button" hidden>表格</button>
+            <div class="pw-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-find"/></svg>
+              <input id="projectSearch" type="search" placeholder="搜索结果" aria-label="搜索结果">
+            </div>
+            <select id="projectFilter" aria-label="筛选结果"></select>
+          </div>
+          <div id="projectRunInfo" class="pw-run-info" role="status"></div>
+          <p id="projectMessage" class="warning" hidden role="alert"></p>
+          <div id="projectResultCards" aria-label="卡片结果" hidden></div>
+          <div id="projectTableWrap" class="pw-table-wrap" hidden>
+            <table><thead id="projectHead"></thead><tbody id="projectBody"></tbody></table>
+          </div>
+          <div id="projectEmpty" class="pw-empty">
+            <div class="pw-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pw-icon-list"/></svg></div>
+            <b id="projectEmptyTitle">等待运行</b>
+            <p id="projectEmptyNote"></p>
+          </div>
+          <footer class="pw-pager">
+            <span id="projectRange">0 条结果</span>
+            <div class="pw-pager-btns">
+              <button id="projectPrev" type="button">上一页</button>
+              <span id="projectPageNo">—</span>
+              <button id="projectNext" type="button">下一页</button>
+            </div>
+          </footer>
+        </section>
+        <p id="tableHelp" class="note">只导出当前筛选范围内的结果（含所有分页）。点击「详情」查看完整字段和元素 Path。</p>
+      </div>
+    </section>
+
+    <div id="captureView" hidden>
+      <div class="line">
+        <button id="sessions" aria-haspopup="dialog" aria-controls="archives">
+          <span id="archiveName">档案</span><small id="archiveCount"></small>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button id="newWebpage" type="button" title="为当前页或新网址建立独立档案">＋ 新建网页</button>
+      </div>
+      <section id="welcome" hidden>
+        <img width="60" height="60" src="../icons/128.png" alt="">
+        <h1>网页分析器</h1>
+        <p>采集网页结构，手动录制操作和页面变化，按需导出 ZIP。</p>
+        <div class="actions"><button id="captureCurrent" type="button" class="primary">采集当前网页</button></div>
+      </section>
+      <div id="workspace" hidden>
+        <div class="line" id="pageLine">
+          <label id="pageLabel" for="pages">页面</label>
+          <select id="pages"></select>
+        </div>
+        <section class="hero">
+          <div class="host"><span id="host"></span><span id="time"></span>
+          </div>
+          <h1 id="title">正在读取页面…</h1>
+          <div id="stats"></div>
+        </section>
+        <div class="actions capture-actions">
+          <button id="restart" title="从当前网页开始新一轮采集，保留旧档案">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 5 18"/></svg>重新采集
+          </button>
+          <button id="refresh" title="在当前档案中更新最新页面">更新快照</button>
+          <button id="shot" title="保存可见区域，含当前屏幕文字，未经脱敏">截图</button>
+        </div>
+        <section class="record-card" id="recordCard" hidden>
+          <div class="record-line">
+            <strong id="recordStatus">未开始录制</strong>
+            <span id="recordCount">0 次操作</span>
+            <time id="recordTime">00:00:00</time>
+          </div>
+          <input id="segmentName" type="text" maxlength="60" placeholder="录制名称（可选，如滚动加载评论）" aria-label="录制名称">
+          <div id="scopeBox">
+            <label class="frameToggle" for="scope">
+              <span>自动关联同源新标签</span>
+              <input id="scope" type="checkbox" role="switch" checked>
+            </label>
+            <details id="siteInfo"><summary id="siteSummary"></summary><div id="siteDomains"></div></details>
+            <p id="scopeHint" class="note"></p>
+          </div>
+          <label class="frameToggle" for="autoSamples">
+            <span>免 F12 采样 JSON 接口响应</span>
+            <input id="autoSamples" type="checkbox" role="switch" checked>
+          </label>
+          <p id="sampleStatus" class="note" role="status" hidden></p>
+          <label class="frameToggle" for="autoFrames">
+            <span>操作关键帧截图</span>
+            <input id="autoFrames" type="checkbox" role="switch">
+          </label>
+          <p id="frameNote" class="note" hidden></p>
+          <div class="actions">
+            <button id="begin" class="primary">● 开始录制</button>
+            <button id="pause" class="primary" hidden>暂停录制</button>
+            <button id="end" class="stop" hidden>结束录制</button>
+          </div>
+          <div class="action-tools" id="recordTools" hidden>
+            <button id="follow" title="仅当前网站、当前档案">关联新标签</button>
+            <button id="join" title="在两分钟内点击范围内其他页面的扩展图标">手动加入</button>
+          </div>
+          <div id="tracking" hidden>
+            <div id="tabAlert" class="warning" hidden>
+              <span id="gapText"></span>
+              <button id="attach" class="full">加入当前标签页</button>
+            </div>
+            <div id="liveTabs"></div>
+          </div>
+          <p id="recordNote" class="note"></p>
+        </section>
+        <details id="segments" hidden>
+          <summary id="segmentTotal"></summary>
+          <div id="segmentList"></div>
+        </details>
+        <section class="exportBox" aria-label="分类导出">
+          <strong>导出 ZIP</strong>
+          <div class="exportLine">
+            <select id="preset" aria-label="导出方案">
+              <option value="brief">精简摘要</option><option value="develop">项目插件开发</option>
+              <option value="link">操作关联</option><option value="trace">操作与变更</option><option value="network">网络分析</option>
+              <option value="full">全部分类</option><option value="custom">自选分类</option>
+              <option value="legacy">旧版全量档案</option>
+            </select>
+            <select id="exportScope" aria-label="导出范围"><option value="one">仅所选页</option><option value="segment">本次录制 · 跨页</option><option value="all">整个档案</option></select>
+          </div>
+          <div id="exportGroups"></div>
+          <details class="exportNotes">
+            <summary>导出备注（可选）</summary>
+            <textarea id="task" aria-label="导出备注" rows="3" maxlength="2400" placeholder="随档案导出的说明"></textarea>
+          </details>
+          <p id="exportSummary"></p><p id="exportHelp" hidden></p>
+        </section>
+        <div class="actions">
+          <button class="full" id="archive">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 ZIP
+          </button>
+        </div>
+        <p class="note">ZIP 适合跨设备分享。请先检查已选范围、截图和响应样本。</p>
+        <p id="reason" class="note" hidden></p>
+        <nav aria-label="档案内容" id="tabs">
+          <button data-view="overview">概览</button>
+          <button data-view="lists">列表</button>
+          <button data-view="dom">结构</button>
+          <button data-view="assets">资源</button>
+          <button data-view="network">网络</button>
+          <button data-view="events">操作</button>
+          <button data-view="linksTrace">关联</button>
+          <button data-view="report">报告</button>
+        </nav>
+        <div id="tools">
+          <select id="filter" aria-label="选择数据类别"></select>
+          <input type="search" id="search" placeholder="搜索当前分类" aria-label="搜索当前分类">
+        </div>
+        <section id="content"></section>
+      </div>
+    </div>
+  </main>
+  <dialog id="createDialog" aria-labelledby="createTitle">
+    <form id="createForm">
+      <h2 id="createTitle">新建网页</h2>
+      <label for="createMode">网页来源</label>
+      <select id="createMode" class="full"><option value="current">当前标签页</option><option value="open">在新标签打开网址</option></select>
+      <div id="urlField" hidden><label for="createUrl">网页地址</label>
+        <input id="createUrl" class="full" placeholder="https://example.com" type="text" inputmode="url" maxlength="4096" autocomplete="off"></div>
+      <label for="createName">网页名称（可选）</label>
+      <input class="full" id="createName" placeholder="默认使用网页标题" maxlength="64" autocomplete="off">
+      <p class="note" id="createNote"></p>
+      <p role="alert" id="createError" class="warning" hidden></p>
+      <div class="actions"><button type="button" id="cancelCreate">取消</button><button type="submit" id="confirmCreate" class="primary">新建网页</button></div>
+    </form>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="comparisonTitle">
+    <form method="dialog"><h2 id="comparisonTitle">对比快照</h2><button value="close">关闭</button></form>
+    <label for="fromVersion">较早版本</label><select id="fromVersion" class="full"></select>
+    <label for="toVersion">较晚版本</label><select id="toVersion" class="full"></select>
+    <p class="note" id="diffStatus" role="status"></p>
+    <section id="diffBody" hidden>
+      <h3>之前</h3><pre class="difference removed" id="beforeDiff"></pre>
+      <h3>之后</h3><pre class="difference" id="afterDiff"></pre>
+      <button id="saveDiff" class="full">保存两版结构和差异 JSON</button>
+    </section>
+  </dialog>
+  <dialog id="archives" aria-labelledby="archivesTitle">
+    <div class="archiveBar">
+      <h2 id="archivesTitle">网页档案</h2>
+      <button id="closeArchives">完成</button>
+    </div>
+    <input type="search" id="archiveSearch" class="full" aria-label="搜索档案" placeholder="搜索标题或域名" autofocus>
+    <div class="archiveBar">
+      <label><input type="checkbox" id="selectArchives"> 全选当前结果</label>
+      <small id="archiveTotal"></small>
+    </div>
+    <div id="archiveRows"></div>
+    <div class="archiveBar">
+      <small id="archiveStatus" role="status"></small>
+      <button class="danger" id="delete" disabled>删除所选</button>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p>所选档案的录制会停止，所有页面、列表和操作记录将从本机移除，无法恢复。</p>
+    <form method="dialog"><button value="cancel" autofocus>取消</button><button class="danger" value="remove">删除档案</button></form>
+  </dialog>
+  <dialog id="confirmDeleteProject">
+    <h2 id="deleteProjectTitle">删除 AI 项目？</h2>
+    <p id="deleteProjectNote"></p>
+    <form method="dialog"><button value="cancel">取消</button><button class="danger" value="remove">删除项目</button></form>
+  </dialog>
+  <dialog id="saveProjectDialog" aria-labelledby="saveProjTitle">
+    <form id="saveProjectForm" class="pw-form-dialog">
+      <h2 id="saveProjTitle">保存为专属项目</h2>
+      <label for="saveProjName">项目名称</label>
+      <input id="saveProjName" type="text" maxlength="60" required autocomplete="off">
+      <label for="saveProjHost">适用网站域名（留空则所有网站可用）</label>
+      <input id="saveProjHost" type="text" maxlength="120" placeholder="例如 admin.example.com" autocomplete="off">
+      <label>锁定接口与字段</label>
+      <code id="saveProjEndpoint" class="pw-code-path"></code>
+      <div class="actions">
+        <button id="cancelSaveProj" type="button">取消</button>
+        <button type="submit" class="primary">保存项目</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="importPluginDialog" class="pw-wide-dialog" aria-labelledby="importPluginTitle">
+    <form id="importPluginForm" class="pw-form-dialog pw-import-form">
+      <div class="pw-dialog-head">
+        <h2 id="importPluginTitle">导入或粘贴 AI 插件</h2>
+      </div>
+      <div class="pw-import-body">
+        <label for="importPluginFile">选择本地插件文件（支持 .js 模块或 .json 配置）</label>
+        <input id="importPluginFile" type="file" accept=".js,.json,text/javascript,application/json">
+        <label for="importPluginCode">或直接粘贴 AI 生成的 JS 插件模块 / JSON 规则</label>
+        <textarea id="importPluginCode" rows="8" placeholder="支持粘贴完整 ES 模块代码（写入 projects/plugins/ 并立即热加载，免改 catalog.js、免重载扩展），或粘贴 JSON 采集配置规则。"></textarea>
+        <p id="importPluginError" class="warning" role="alert" hidden></p>
+        <div class="actions">
+          <button id="cancelImportPlugin" type="button">取消</button>
+          <button id="confirmImportPlugin" type="submit" class="primary">导入并加载</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="codeDialog" class="pw-wide-dialog" aria-labelledby="codeTitle">
+    <div class="pw-dialog-head">
+      <h2 id="codeTitle">项目源码</h2>
+      <button id="closeCode" type="button" class="icon" aria-label="关闭"><svg viewBox="0 0 24 24"><use href="#pw-icon-close"/></svg></button>
+    </div>
+    <pre id="codeBody"></pre>
+  </dialog>
+  <dialog id="projectDetails" class="pw-wide-dialog">
+    <div class="pw-dialog-head">
+      <h2>记录详情</h2>
+      <button id="closeProjectDetails" type="button" class="icon" aria-label="关闭"><svg viewBox="0 0 24 24"><use href="#pw-icon-close"/></svg></button>
+    </div>
+    <dl id="projectFields" class="pw-fields"></dl>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

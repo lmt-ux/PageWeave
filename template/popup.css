@@ -1,0 +1,7 @@
+body{width:328px;padding:20px;margin:0;color:#182d32;font:14px/1.6 system-ui;background:#f6f8f7}
+header{display:flex;align-items:center;gap:9px;font-weight:700;color:#086953}
+h1{font-size:20px;overflow-wrap:anywhere;margin:15px 0 0}
+p{color:#51616a}article{border-bottom:1px solid #dce6e1;padding:9px 0;overflow-wrap:anywhere}
+footer{display:flex;gap:8px;margin-top:20px}
+button{flex:1;color:white;border:0;border-radius:8px;padding:11px;background:#097660;cursor:pointer}
+button:disabled{opacity:.45}
