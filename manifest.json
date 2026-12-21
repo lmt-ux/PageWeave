@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "PageWeave · 网页采集工作台",
+  "version": "0.10.0",
+  "devtools_page": "network/devtools.html",
+  "minimum_chrome_version": "116",
+  "description": "手动跨页录制操作、请求与 DOM 变化，在侧栏运行 AI 项目。任务中心支持断点续采、增量去重、关键词队列和本地导出。",
+  "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
+  "optional_permissions": ["webNavigation"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "app/bootstrap.js", "type": "module" },
+  "action": { "default_title": "PageWeave · 采集当前页 / 打开侧栏" },
+  "side_panel": { "default_path": "panel/index.html" },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
